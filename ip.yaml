@@ -1,0 +1,59 @@
+name: lcctrl
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: lcctrl-xirang-bsv
+  display_name: Lifecycle State Controller
+  summary: OpenTitan lc_ctrl-inspired monotonic lifecycle FSM and terminal SCRAP lockdown IP in BSV and BH.
+  category: security
+  subcategories:
+  - lifecycle
+  - security
+  ip_family: lcctrl
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  tokens:
+    type: int
+    default: 4
+    range: [2, 8]
+features:
+  rmaEnable:
+    type: bool
+    default: true
+    desc: Allow transitions into RMA lifecycle state
+test:
+  unused:
+  - cmd_wr
+  - cmd_wr_val
+  extra:
+  - tokens: 2
+    rmaEnable: false
+  - tokens: 8
+    rmaEnable: true
+emit:
+- kind: bsv
+  package: Lcctrl
+  module: mkLcctrl
+  config_type: LcctrlCfg
+  interface: LcctrlIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

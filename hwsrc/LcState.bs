@@ -1,0 +1,20 @@
+package LcState(
+  isValidLcTransition,
+  lcExpectedToken,
+  lcEnables
+) where
+
+-- Monotonic lifecycle sequence: RAW(0) < TEST(1) < DEV(2) < PROD(3) < RMA(4) < SCRAP(5).
+-- Terminal SCRAP(5) refuses all outgoing transitions and forces cpu/debug enables off.
+isValidLcTransition :: Bool -> Bit 4 -> Bit 4 -> Bool
+isValidLcTransition rmaEn cur nxt =
+  (cur < 5) && (nxt <= 5) && (nxt > cur) && (rmaEn || (nxt /= 4))
+
+lcExpectedToken :: Bit 4 -> Bit 32
+lcExpectedToken nxt = 0x5A5A0000 | (zeroExtend nxt)
+
+lcEnables :: Bit 4 -> (Bool, Bool)
+lcEnables st =
+  if (st == 1) || (st == 2) || (st == 4) then (True, True)
+  else if st == 3 then (True, False)
+  else (False, False)
